@@ -491,9 +491,9 @@ function buildEntities(){
   const arr=[], n=Math.max(2, Math.ceil(s.len/25)), step=s.len/n;
   for (let k=0;k<=n;k++){ const d=s.len*k/n, p=posAt(s,d); arr.push(p[0], p[1], elAt(s,d)+geoid0(p[0])+st.dOff+1.2); }
   const col=C.Color.fromCssColorString('#ff6a3d'), dense=C.Cartesian3.fromDegreesArrayHeights(arr);
-  let ck='', cv=null;                                   // 表示するのは現在地の少し後ろから約1.5km先まで
+  let ck='', cv=null;                                   // 表示するのは現在地の少し後ろから約1km先まで
   const windowed=new C.CallbackProperty(() => {
-    let i0=Math.max(0, Math.floor((st.d-120)/step)), i1=Math.min(n, Math.ceil((st.d+1500)/step));
+    let i0=Math.max(0, Math.floor((st.d-120)/step)), i1=Math.min(n, Math.ceil((st.d+1000)/step));
     if (i1-i0<1) i0=Math.max(0,i1-1);
     const k=i0+':'+i1; if (k!==ck){ ck=k; cv=dense.slice(i0, i1+1); }
     return cv;
