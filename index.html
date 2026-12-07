@@ -67,6 +67,14 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .link{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;
   color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
 #reset{display:none}
+.pill{width:auto;padding:0 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill[aria-pressed="true"],#voice[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#06210d}
+#note{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);font-size:12.5px;line-height:1.55;color:#e9e4d6}
+#note[hidden]{display:none}
+#note b{display:block;color:var(--accent-2);font-size:13px}
+#gps{margin-left:8px;font-size:11px;color:var(--ok)}
+#gps.warn{color:#ff9a8a}
+#play:disabled{opacity:.35}
 #credits{margin-top:3px;min-height:12px;font-size:9px;line-height:12px;color:var(--dim);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 #credits::-webkit-scrollbar{display:none}
 #credits *{font-size:9px!important;line-height:12px!important;white-space:nowrap}
@@ -101,6 +109,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <header id="top">
   <div class="bar">
     <div class="brand">箱根駅伝 3Dコースビュー<small>非公式</small></div>
+    <button class="icon pill" id="navBtn" aria-pressed="false" aria-label="現在地ナビ">◎ ナビ</button>
     <button class="icon" id="infoBtn" aria-label="このツールについて">i</button>
   </div>
   <nav id="secs" aria-label="区間"></nav>
@@ -109,10 +118,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <div id="toast" role="status"></div>
 
 <section id="hud" class="closed" aria-label="走行パネル">
+  <div id="note" hidden><b></b><span></span></div>
   <div class="mini">
     <button id="play" aria-label="再生">▶</button>
     <div class="mtxt">
-      <div class="m1"><b id="secNo">1区</b><span id="secName"></span></div>
+      <div class="m1"><b id="secNo">1区</b><span id="secName"></span><span id="gps"></span></div>
       <div class="m2"><b class="num" id="km">0.0</b> / <span class="num" id="kmTotal"></span> km<span class="next" id="next"></span></div>
     </div>
     <button class="icon" id="tog" aria-expanded="false" aria-controls="hudBody" aria-label="詳細パネルを開く">▲</button>
@@ -129,6 +139,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     </div>
     <div class="ctl">
       <span class="grp"><span class="lab">画質</span><div class="seg" id="qual" aria-label="画質"></div></span>
+      <button class="link" id="voice" aria-pressed="false">音声案内 OFF</button>
       <button class="link" id="reset">視点を戻す</button>
       <span class="sp"></span>
       <a class="link" id="sv" target="_blank" rel="noopener">実写で見る ↗</a>
@@ -160,7 +171,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     <h1>このツールについて</h1>
     <p>箱根駅伝のコースを3Dで眺めるための非公式・個人用ビューアです。大会主催者とは関係ありません。</p>
     <h2>操作</h2>
-    <p>▶ で走行開始。上のボタンで区間を選択、標高グラフをタップするとその地点へ移動します。画面をドラッグで見回し、ピンチ／ホイールで距離を調整できます。下のパネルは ▲ で開き、速度・視点・画質を切り替えられます。画質を上げると読み込みが重くなります。</p>
+    <p>▶ で走行開始。上のボタンで区間を選択、標高グラフをタップするとその地点へ移動します。画面をドラッグで見回し、ピンチ／ホイールで距離を調整できます。右上の「◎ ナビ」を押すと、スマホの現在地に合わせてコース上の位置が進み、次の信号までの距離と各地点の解説が出ます（音声案内はパネル内でON）。下のパネルは ▲ で開き、速度・視点・画質を切り替えられます。画質を上げると読み込みが重くなります。</p>
     <h2>データについて</h2>
     <p>コースは公開情報をもとに OpenStreetMap の道路データ上で再構成したもので、実際の走行ラインと数十メートルずれる箇所があります。区間距離は公式値に合わせて表示しています。標高は地表の値のため、橋の上では実際より低く出ます。</p>
     <p>信号（交差点）名は OpenStreetMap に名前が登録されているものだけを表示しています。名前のない信号や未登録の交差点は出ないので、現地の標識と合わせて確認してください。</p>
@@ -220,7 +231,7 @@ const VIEWS = { chase:{label:'追走', range:42, pitch:-17}, eye:{label:'目線'
 const SPEEDS = [1,3,10,30];
 const EMBED_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IlVlbkpZbHF0WWtBYmxUeGsiLCJqdGkiOiJlYjI4NDg5MS05ZmQzLTQ1MjEtOTQyMS00MTViZWQzOTM4NDQiLCJpZCI6NTY0MDk5LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTY2MzcxNDl9.zTpT7zjYTKmVeNscAOEFT_rmpiet9to4NOLa9f_JAqI';   // チーム共有用（Cesium ion 側で利用元URLを制限すること）
 const st = { i:0, d:0, playing:false, speed:3, view:'chase', heading:0, h:null, dOff:0, cal:false, miss:0,
-             yaw:0, pitchOff:0, zoom:1, ready:false, qual:(store.get('hk_qual') in {std:1,hi:1,max:1}) ? store.get('hk_qual') : 'hi' };
+             yaw:0, pitchOff:0, zoom:1, ready:false, voice:false, qual:(store.get('hk_qual') in {std:1,hi:1,max:1}) ? store.get('hk_qual') : 'hi' };
 let viewer=null, scene=null, tileset=null, marker=null, lineEnt=null, labelEnts=[], frame=0, last=0, hudAt=0;
 const sec = () => COURSE[st.i];
 
@@ -275,6 +286,107 @@ document.addEventListener('keydown', e => {
 });
 $('reset').addEventListener('click', () => { st.yaw=0; st.pitchOff=0; st.zoom=1; $('reset').style.display='none'; });
 
+/* ---------- 解説 ---------- */
+const NOTES = {
+  '日比谷':'日比谷交差点。往路は日比谷通りを直進。復路10区は少し先の馬場先門で右折し、日本橋方面へ向かう。',
+  '増上寺前':'芝公園・増上寺前。日比谷通りの直線区間。芝五丁目で第一京浜（国道15号）につながる。',
+  '品川駅前':'品川駅前。第一京浜の広い直線。すぐ南に新八ツ山橋の上り下りがある。',
+  '新八ツ山橋':'新八ツ山橋。線路をまたぐ陸橋で、1区・10区では数少ない起伏のひとつ。',
+  '大森海岸':'大森海岸付近。平坦な第一京浜が続く。',
+  '京急蒲田':'京急蒲田付近。六郷橋との間はおよそ2.5km。',
+  '六郷橋':'六郷橋。多摩川を渡る東京と神奈川の境。橋の上りと下りが勝負どころになる。',
+  '横浜駅付近':'横浜駅付近（青木橋）。国道15号と国道1号がつながる地点。',
+  '保土ケ谷橋':'保土ケ谷橋。2区はここから権太坂へ向けて上りが始まる。',
+  '権太坂':'権太坂。2区の難所として知られる長い坂。',
+  '不動坂':'不動坂。国道1号はここで戸塚駅方面の旧道と分かれ、コースはバイパス（戸塚道路）を通る。',
+  '遊行寺坂':'遊行寺坂。3区は下り、8区は終盤の急な上りになる。',
+  '藤沢橋':'藤沢橋。県道30号で藤沢市街を抜ける。',
+  '浜見山':'浜見山。辻堂付近、県道30号の直線。',
+  '浜須賀':'浜須賀。県道30号と国道134号の接続点。平塚側は海沿いの道になる。',
+  '湘南大橋':'湘南大橋。相模川を渡る。海風の影響を受けやすい。',
+  '大磯駅入口':'大磯駅入口。国道134号と国道1号の接続点。',
+  '二宮':'二宮。国道1号、細かな起伏が続く。',
+  '国府津':'国府津駅前。海沿いの国道1号。',
+  '酒匂橋':'酒匂橋。酒匂川を渡る。西側が小田原市街。',
+  '小田原・早川口':'早川口。小田原市街と箱根方面の境目。',
+  '箱根湯本':'箱根湯本。5区はここから本格的な上り、6区は下りを終えて中継所まで約3km。',
+  '大平台':'大平台。ヘアピンカーブのある急勾配の区間。',
+  '宮ノ下':'宮ノ下。温泉街を抜ける急坂。',
+  '小涌園前':'小涌園前。山上り・山下りのほぼ中間。',
+  '芦之湯':'芦之湯。国道1号最高点のすぐ近く。',
+  '国道1号最高点':'国道1号最高点（標高874m）。5区はここから芦ノ湖へ下り、6区はここまでが上り。',
+  '元箱根':'元箱根。芦ノ湖畔で、箱根神社の大鳥居をくぐる。',
+  '京橋':'京橋。鍛冶橋通りから中央通りへ左折する。',
+  '日本橋':'日本橋。橋を渡ってすぐ左折し、大手町のゴールへ向かう。'
+};
+let noteKey='', sgSaid='';
+function say(text){
+  if (!st.voice || !('speechSynthesis' in window)) return;
+  try { const u=new SpeechSynthesisUtterance(text); u.lang='ja-JP'; u.rate=1.05; window.speechSynthesis.speak(u); } catch (e) {}
+}
+function updateNote(){
+  const s=sec(); let hit=null;
+  for (const [nm,pos] of s.lm){ if (NOTES[nm] && st.d>pos-250 && st.d<pos+120){ hit=nm; break; } }
+  const key = hit ? st.i+':'+hit : '';
+  if (key===noteKey) return; noteKey=key;
+  const el=$('note'); el.hidden=!hit;
+  if (hit){ el.querySelector('b').textContent=hit; el.querySelector('span').textContent=NOTES[hit]; say(NOTES[hit]); }
+}
+$('voice').addEventListener('click', () => {
+  st.voice=!st.voice; $('voice').setAttribute('aria-pressed', String(st.voice)); $('voice').textContent='音声案内 '+(st.voice?'ON':'OFF');
+  if (st.voice) say('音声案内を開始します'); else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+});
+
+/* ---------- 現在地ナビ ---------- */
+const nav = { on:false, id:null, target:null, off:0, acc:0, lock:null };
+function projSec(s,p,lo,hi){
+  let bd=1e12, bs=0; const k=Math.cos(p[1]*RAD);
+  for (let i=lo;i<hi;i++){
+    const a=s.pts[i], b=s.pts[i+1], dx=(b[0]-a[0])*k, dy=b[1]-a[1], px=(p[0]-a[0])*k, py=p[1]-a[1], L=dx*dx+dy*dy;
+    const t = L ? clamp((px*dx+py*dy)/L,0,1) : 0, d=hav([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t], p);
+    if (d<bd){ bd=d; bs=s.cum[i]+t*(s.cum[i+1]-s.cum[i]); }
+  }
+  return [bd,bs];
+}
+function onFix(pos){
+  const p=[pos.coords.longitude, pos.coords.latitude]; nav.acc=pos.coords.accuracy||0;
+  const half = st.i<5 ? [0,1,2,3,4] : [5,6,7,8,9];
+  let bi=st.i, best=[1e12,0];
+  for (const i of half){ const r=projSec(COURSE[i], p, 0, COURSE[i].pts.length-1); if (r[0] < best[0]-(i===st.i?0:20)){ best=r; bi=i; } }
+  if (bi===st.i && nav.target!==null){            // 折り返しの多い山道で前後に飛ばないよう、直前の位置の近くを優先
+    const s=COURSE[bi]; let lo=0, hi=s.pts.length-1;
+    for (let i=0;i<s.cum.length;i++){ if (s.cum[i]<nav.target-800) lo=i; if (s.cum[i]>nav.target+800){ hi=i; break; } }
+    const loc=projSec(s, p, lo, Math.max(lo+1,hi)); if (loc[0]<=best[0]+25) best=loc;
+  }
+  nav.off=best[0];
+  const first = nav.target===null;
+  if (bi!==st.i) setSection(bi, best[1]); else if (first){ st.d=best[1]; st.h=null; st.cal=false; }
+  nav.target=best[1];
+  const g=$('gps'); const far=nav.off>60;
+  g.className = far ? 'warn' : '';
+  g.textContent = far ? 'コースから '+(nav.off<1000 ? Math.round(nav.off)+'m' : (nav.off/1000).toFixed(1)+'km') : 'GPS ±'+Math.round(nav.acc)+'m';
+}
+async function setNav(on){
+  if (on && !navigator.geolocation){ toast('この端末では現在地を取得できません'); return; }
+  nav.on=on; $('navBtn').setAttribute('aria-pressed', String(on)); $('play').disabled=on;
+  if (on){
+    setPlaying(false); nav.target=null; $('gps').className=''; $('gps').textContent='現在地を取得中…';
+    nav.id=navigator.geolocation.watchPosition(onFix, e => {
+      toast(e.code===1 ? '位置情報の許可が必要です（ブラウザの設定を確認）' : '現在地を取得できません', 4000);
+      if (e.code===1) setNav(false);
+    }, { enableHighAccuracy:true, maximumAge:2000, timeout:20000 });
+    try { if (navigator.wakeLock) nav.lock=await navigator.wakeLock.request('screen'); } catch (e) {}
+    toast('ナビ開始：現在地に合わせて進みます', 3000);
+  } else {
+    if (nav.id!==null) navigator.geolocation.clearWatch(nav.id); nav.id=null; nav.target=null; $('gps').textContent='';
+    try { if (nav.lock) await nav.lock.release(); } catch (e) {} nav.lock=null;
+  }
+}
+$('navBtn').addEventListener('click', () => setNav(!nav.on));
+document.addEventListener('visibilitychange', async () => {
+  if (nav.on && document.visibilityState==='visible'){ try { if (navigator.wakeLock) nav.lock=await navigator.wakeLock.request('screen'); } catch (e) {} }
+});
+
 /* ---------- section handling ---------- */
 function setSection(i, d, play){
   st.i=i; st.d=d; st.h=null; st.cal=false; st.miss=0;
@@ -309,6 +421,8 @@ function updateHud(force){
   const remM = ((nx ? nx[1] : s.len)-d)*scale;
   $('next').innerHTML = (sg ? '次の信号 ' : '次 ')+'<b></b> '+(remM<1000 ? Math.round(remM/10)*10+' m' : (remM/1000).toFixed(1)+' km');
   $('next').querySelector('b').textContent=name;
+  if (sg && remM<150){ const k=st.i+':'+sg[0]+':'+sg[1]; if (k!==sgSaid){ sgSaid=k; if (nav.on) say('まもなく、'+sg[0]); } }
+  updateNote();
   const p=posAt(s,d), hd=((st.heading/RAD)%360+360)%360;
   $('sv').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p[1].toFixed(6)+','+p[0].toFixed(6)+'&heading='+hd.toFixed(0);
   drawProfile();
@@ -374,10 +488,17 @@ function buildEntities(){
   const C=Cesium, s=sec();
   if (lineEnt) viewer.entities.remove(lineEnt);
   labelEnts.forEach(e => viewer.entities.remove(e)); labelEnts=[];
-  const arr=[], n=Math.max(2, Math.ceil(s.len/25));
+  const arr=[], n=Math.max(2, Math.ceil(s.len/25)), step=s.len/n;
   for (let k=0;k<=n;k++){ const d=s.len*k/n, p=posAt(s,d); arr.push(p[0], p[1], elAt(s,d)+geoid0(p[0])+st.dOff+1.2); }
-  const col=C.Color.fromCssColorString('#ff6a3d');
-  lineEnt=viewer.entities.add({ polyline:{ positions:C.Cartesian3.fromDegreesArrayHeights(arr), width:5, arcType:C.ArcType.NONE,
+  const col=C.Color.fromCssColorString('#ff6a3d'), dense=C.Cartesian3.fromDegreesArrayHeights(arr);
+  let ck='', cv=null;                                   // 表示するのは現在地の少し後ろから約1.5km先まで
+  const windowed=new C.CallbackProperty(() => {
+    let i0=Math.max(0, Math.floor((st.d-120)/step)), i1=Math.min(n, Math.ceil((st.d+1500)/step));
+    if (i1-i0<1) i0=Math.max(0,i1-1);
+    const k=i0+':'+i1; if (k!==ck){ ck=k; cv=dense.slice(i0, i1+1); }
+    return cv;
+  }, false);
+  lineEnt=viewer.entities.add({ polyline:{ positions:windowed, width:5, arcType:C.ArcType.NONE,
     material:col.withAlpha(.95), depthFailMaterial:col.withAlpha(.35) } });
   const mk = (name, d, strong) => {
     const p=posAt(s,d);
@@ -387,7 +508,7 @@ function buildEntities(){
         outlineColor:C.Color.fromCssColorString('#0b0e13'), outlineWidth:4, style:C.LabelStyle.FILL_AND_OUTLINE,
         showBackground:strong, backgroundColor:C.Color.fromCssColorString('#ff6a3d').withAlpha(.9), backgroundPadding:new C.Cartesian2(8,5),
         verticalOrigin:C.VerticalOrigin.BOTTOM, disableDepthTestDistance:Number.POSITIVE_INFINITY,
-        distanceDisplayCondition:new C.DistanceDisplayCondition(0, strong?6000:2500) }
+        distanceDisplayCondition:new C.DistanceDisplayCondition(0, strong?2500:1800) }
     }));
   };
   s.lm.forEach(([nm,d]) => mk(nm, d, false));
@@ -412,7 +533,9 @@ function buildEntities(){
 function tick(){
   const C=Cesium, now=performance.now(), dt=Math.min(.1, (now-last)/1000 || 0); last=now;
   let s=sec();
-  if (st.playing){
+  if (nav.on && nav.target!==null){
+    st.d += (nav.target-st.d)*(1-Math.exp(-dt*1.2));
+  } else if (st.playing){
     st.d += PACE*st.speed*dt;
     if (st.d>=s.len){ st.d=s.len; onSectionEnd(); s=sec(); }
   }
