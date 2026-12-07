@@ -39,22 +39,26 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* hud */
 #hud{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,720px);z-index:5;
-  padding:12px calc(var(--sr) + 14px) calc(var(--sb) + 8px) calc(var(--sl) + 14px);
+  padding:8px calc(var(--sr) + 12px) calc(var(--sb) + 6px) calc(var(--sl) + 12px);
   background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 @media(min-width:740px){#hud{bottom:14px;border-radius:18px;border:1px solid var(--line)}}
-.r1{display:flex;align-items:baseline;gap:10px}
-.r1 .sec{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--dim)}
-.r1 .sec b{color:var(--ink);font-size:20px;margin-right:8px}
-.r1 .km{font-size:13px;color:var(--dim);white-space:nowrap}
-.r1 .km b{font-size:26px;color:var(--ink);font-weight:700;margin-right:3px}
-.r2{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden}
+.mini{display:flex;align-items:center;gap:10px}
+.mtxt{flex:1;min-width:0}
+.m1,.m2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.m1{font-size:12.5px}.m1 b{color:var(--ink);font-size:16px;margin-right:6px}
+.m2{font-size:12px}.m2>b{color:var(--ink);font-size:17px;font-weight:700}
+.m2 .next{margin-left:10px}.m2 .next b{color:var(--accent-2);font-weight:600}
+#hud.closed #hudBody{display:none}
+#hudBody{margin-top:8px}
+.r2{display:flex;gap:14px;font-size:12px;color:var(--dim);white-space:nowrap}
 .r2 b{color:var(--ink);font-weight:600}
-.r2 .next{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis}
-.r2 .next b{color:var(--accent-2)}
+.lab{font-size:11px;color:var(--dim)}
+.grp{display:inline-flex;align-items:center;gap:6px}
+.ctl+.ctl{margin-top:8px}
 #prof{display:block;width:100%;height:64px;margin:8px 0 8px;touch-action:none;cursor:ew-resize;border-radius:8px}
 .ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#play{width:52px;height:44px;border-radius:12px;border:0;background:var(--accent);color:#1a0d07;font-size:18px;font-weight:700}
+#play{flex:0 0 auto;width:48px;height:44px;border-radius:12px;border:0;background:var(--accent);color:#1a0d07;font-size:18px;font-weight:700}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:44px}
 .seg button{border:0;background:transparent;padding:0 11px;font-size:13px;font-weight:600;color:var(--dim);min-width:42px}
 .seg button+button{border-left:1px solid var(--line)}
@@ -63,7 +67,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .link{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;
   color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
 #reset{display:none}
-#credits{margin-top:6px;min-height:14px;font-size:10px;color:var(--dim);overflow:hidden}
+#credits{margin-top:4px;min-height:14px;font-size:10px;color:var(--dim);overflow:hidden}
 #credits .cesium-widget-credits{position:static;display:block;padding:0;text-shadow:none;color:var(--dim);font-size:10px}
 #credits img{max-height:16px;vertical-align:middle}
 #toast{position:fixed;left:50%;top:calc(var(--st) + 112px);transform:translateX(-50%);z-index:6;padding:10px 16px;border-radius:14px;
@@ -102,24 +106,31 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 <div id="toast" role="status"></div>
 
-<section id="hud" aria-label="走行パネル">
-  <div class="r1">
-    <div class="sec"><b id="secNo">1区</b><span id="secName"></span></div>
-    <div class="km"><b class="num" id="km">0.0</b>/ <span class="num" id="kmTotal"></span> km</div>
-  </div>
-  <div class="r2">
-    <span>標高 <b class="num" id="elev">0</b> m</span>
-    <span>勾配 <b class="num" id="grade">0.0</b> %</span>
-    <span class="next" id="next"></span>
-  </div>
-  <canvas id="prof" aria-label="標高プロフィール（タップで移動）"></canvas>
-  <div class="ctl">
+<section id="hud" class="closed" aria-label="走行パネル">
+  <div class="mini">
     <button id="play" aria-label="再生">▶</button>
-    <div class="seg" id="speed" aria-label="速度"></div>
-    <div class="seg" id="view" aria-label="視点"></div>
-    <button class="link" id="reset">視点を戻す</button>
-    <span class="sp"></span>
-    <a class="link" id="sv" target="_blank" rel="noopener">実写で見る ↗</a>
+    <div class="mtxt">
+      <div class="m1"><b id="secNo">1区</b><span id="secName"></span></div>
+      <div class="m2"><b class="num" id="km">0.0</b> / <span class="num" id="kmTotal"></span> km<span class="next" id="next"></span></div>
+    </div>
+    <button class="icon" id="tog" aria-expanded="false" aria-controls="hudBody" aria-label="詳細パネルを開く">▲</button>
+  </div>
+  <div id="hudBody">
+    <div class="r2">
+      <span>標高 <b class="num" id="elev">0</b> m</span>
+      <span>勾配 <b class="num" id="grade">0.0</b> %</span>
+    </div>
+    <canvas id="prof" aria-label="標高プロフィール（タップで移動）"></canvas>
+    <div class="ctl">
+      <span class="grp"><span class="lab">速度</span><div class="seg" id="speed" aria-label="速度"></div></span>
+      <span class="grp"><span class="lab">視点</span><div class="seg" id="view" aria-label="視点"></div></span>
+    </div>
+    <div class="ctl">
+      <span class="grp"><span class="lab">画質</span><div class="seg" id="qual" aria-label="画質"></div></span>
+      <button class="link" id="reset">視点を戻す</button>
+      <span class="sp"></span>
+      <a class="link" id="sv" target="_blank" rel="noopener">実写で見る ↗</a>
+    </div>
   </div>
   <div id="credits"></div>
 </section>
@@ -147,7 +158,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     <h1>このツールについて</h1>
     <p>箱根駅伝のコースを3Dで眺めるための非公式・個人用ビューアです。大会主催者とは関係ありません。</p>
     <h2>操作</h2>
-    <p>▶ で走行開始。上のボタンで区間を選択、標高グラフをタップするとその地点へ移動します。画面をドラッグで見回し、ピンチ／ホイールで距離を調整できます。</p>
+    <p>▶ で走行開始。上のボタンで区間を選択、標高グラフをタップするとその地点へ移動します。画面をドラッグで見回し、ピンチ／ホイールで距離を調整できます。下のパネルは ▲ で開き、速度・視点・画質を切り替えられます。画質を上げると読み込みが重くなります。</p>
     <h2>データについて</h2>
     <p>コースは公開情報をもとに OpenStreetMap の道路データ上で再構成したもので、実際の走行ラインと数十メートルずれる箇所があります。区間距離は公式値に合わせて表示しています。標高は地表の値のため、橋の上では実際より低く出ます。</p>
     <p class="note">3D景観: Google Photorealistic 3D Tiles（Cesium ion 経由）／経路: © OpenStreetMap contributors（Valhalla・FOSSGIS で経路計算）／標高: 国土地理院 標高タイルを加工して作成／描画: CesiumJS</p>
@@ -206,7 +217,7 @@ const VIEWS = { chase:{label:'追走', range:42, pitch:-17}, eye:{label:'目線'
 const SPEEDS = [1,3,10,30];
 const EMBED_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IlVlbkpZbHF0WWtBYmxUeGsiLCJqdGkiOiJlYjI4NDg5MS05ZmQzLTQ1MjEtOTQyMS00MTViZWQzOTM4NDQiLCJpZCI6NTY0MDk5LCJpc3MiOiJodHRwczovL2FwaS5jZXNpdW0uY29tIiwiYXVkIjoidW5kZWZpbmVkX2RlZmF1bHQiLCJpYXQiOjE3OTY2MzcxNDl9.zTpT7zjYTKmVeNscAOEFT_rmpiet9to4NOLa9f_JAqI';   // チーム共有用（Cesium ion 側で利用元URLを制限すること）
 const st = { i:0, d:0, playing:false, speed:3, view:'chase', heading:0, h:null, dOff:0, cal:false, miss:0,
-             yaw:0, pitchOff:0, zoom:1, ready:false };
+             yaw:0, pitchOff:0, zoom:1, ready:false, qual:(store.get('hk_qual') in {std:1,hi:1,max:1}) ? store.get('hk_qual') : 'hi' };
 let viewer=null, scene=null, tileset=null, marker=null, lineEnt=null, labelEnts=[], frame=0, last=0, hudAt=0;
 const sec = () => COURSE[st.i];
 
@@ -226,6 +237,22 @@ function seg(el, items, get, set){
   paint(); return paint;
 }
 seg($('speed'), SPEEDS.map(v => [v,'×'+v]), () => st.speed, v => { st.speed=+v; });
+const QUAL = { std:{label:'標準', px:1, sse:16}, hi:{label:'高', px:2, sse:8}, max:{label:'最高', px:3, sse:4} };
+function applyQuality(){
+  if (!viewer) return;
+  const q=QUAL[st.qual], dpr=window.devicePixelRatio||1, target=Math.min(dpr, q.px);
+  viewer.useBrowserRecommendedResolution = q.px===1;
+  viewer.resolutionScale = q.px===1 ? 1 : target/dpr;
+  if (tileset) tileset.maximumScreenSpaceError=q.sse;
+}
+seg($('qual'), Object.entries(QUAL).map(([k,v]) => [k,v.label]), () => st.qual, v => { st.qual=v; store.set('hk_qual', v); applyQuality(); });
+function setOpen(open){
+  $('hud').classList.toggle('closed', !open);
+  const t=$('tog'); t.textContent = open ? '▼' : '▲'; t.setAttribute('aria-expanded', String(open));
+  t.setAttribute('aria-label', open ? '詳細パネルを閉じる' : '詳細パネルを開く');
+  store.set('hk_open', open ? '1' : '0'); if (open) drawProfile();
+}
+$('tog').addEventListener('click', () => setOpen($('hud').classList.contains('closed')));
 seg($('view'), Object.entries(VIEWS).map(([k,v]) => [k,v.label]), () => st.view, v => { st.view=v; st.zoom=1; });
 
 function toast(msg, ms=2600){
@@ -276,7 +303,7 @@ function updateHud(force){
   const nx=s.lm.find(l => l[1]>d+30);
   const name = nx ? nx[0] : (st.i===4 ? '芦ノ湖ゴール' : st.i===9 ? '大手町ゴール' : s.to+'中継所');
   const rem = ((nx ? nx[1] : s.len)-d)*scale/1000;
-  $('next').innerHTML = '次 <b></b> あと '+rem.toFixed(1)+' km'; $('next').querySelector('b').textContent=name;
+  $('next').innerHTML = '次 <b></b> '+rem.toFixed(1)+' km'; $('next').querySelector('b').textContent=name;
   const p=posAt(s,d), hd=((st.heading/RAD)%360+360)%360;
   $('sv').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p[1].toFixed(6)+','+p[0].toFixed(6)+'&heading='+hd.toFixed(0);
   drawProfile();
@@ -404,8 +431,7 @@ async function start(token){
   if (scene.skyAtmosphere) scene.skyAtmosphere.show=true;
   if (token){
     try {
-      const small=Math.min(window.innerWidth, window.innerHeight)<600;
-      tileset=await C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder:true }, { maximumScreenSpaceError: small ? 24 : 16 });
+      tileset=await C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder:true }, { maximumScreenSpaceError: QUAL[st.qual].sse });
       scene.primitives.add(tileset);
     } catch (e) {
       console.error(e); viewer.destroy(); viewer=null; tileset=null; $('credits').textContent='';
@@ -419,7 +445,7 @@ async function start(token){
   marker=viewer.entities.add({ position:C.Cartesian3.fromDegrees(139.76,35.68,40),
     point:{ pixelSize:13, color:C.Color.WHITE, outlineColor:C.Color.fromCssColorString('#ff6a3d'), outlineWidth:4,
             disableDepthTestDistance:Number.POSITIVE_INFINITY } });
-  buildEntities(); last=performance.now();
+  applyQuality(); buildEntities(); last=performance.now();
   scene.preUpdate.addEventListener(tick);
   st.ready=true; return true;
 }
@@ -444,6 +470,7 @@ $('infoClose').addEventListener('click', () => $('info').classList.remove('on'))
 $('tokenReset').addEventListener('click', () => { store.del('hk_ion_token'); location.reload(); });
 
 /* ---------- boot ---------- */
+setOpen(store.get('hk_open')==='1');
 setSection(0, 0, false);
 window.__hk = { st, COURSE };
 if (typeof Cesium==='undefined'){
