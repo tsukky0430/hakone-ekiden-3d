@@ -392,6 +392,7 @@ function setSection(i, d, play){
   st.i=i; st.d=d; st.h=null; st.cal=false; st.miss=0;
   const s=sec();
   COURSE.forEach((c,k) => c.chip.setAttribute('aria-pressed', String(k===i)));
+  try { if (location.hash!=='#course-only') history.replaceState(null, '', '#'+s.no); } catch (e) {}
   s.chip.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
   $('secNo').textContent=s.no+'区'; $('secName').textContent=s.from+' → '+s.to; $('kmTotal').textContent=s.km.toFixed(1);
   st.heading=bearing(posAt(s,d), posAt(s,d+40));
@@ -613,7 +614,9 @@ $('tokenReset').addEventListener('click', () => { store.del('hk_ion_token'); loc
 
 /* ---------- boot ---------- */
 setOpen(store.get('hk_open')==='1');
-setSection(0, 0, false);
+const hashSec = () => { const m=/^#(\d{1,2})$/.exec(location.hash); const n=m ? +m[1] : 0; return n>=1 && n<=10 ? n-1 : -1; };
+setSection(Math.max(0, hashSec()), 0, false);
+window.addEventListener('hashchange', () => { const i=hashSec(); if (i>=0 && i!==st.i) setSection(i, 0, false); });
 window.__hk = { st, COURSE };
 if (typeof Cesium==='undefined'){
   showGate('3D描画ライブラリを読み込めませんでした。通信環境を確認して再読み込みしてください。');
