@@ -526,28 +526,32 @@ function buildEntities(){
   s.sg.forEach(([nm,d]) => {
     const p=posAt(s,d);
     labelEnts.push(viewer.entities.add({
-      position:C.Cartesian3.fromDegrees(p[0], p[1], elAt(s,d)+geoid0(p[0])+st.dOff+9),
+      position:C.Cartesian3.fromDegrees(p[0], p[1], elAt(s,d)+geoid0(p[0])+st.dOff+1.5),
       label:{ text:'信号 '+nm, font:'600 13px "Hiragino Sans","Noto Sans JP",sans-serif', fillColor:sgFg, style:C.LabelStyle.FILL,
         showBackground:true, backgroundColor:sgBg, backgroundPadding:new C.Cartesian2(7,4),
-        verticalOrigin:C.VerticalOrigin.BOTTOM, disableDepthTestDistance:Number.POSITIVE_INFINITY,
+        verticalOrigin:C.VerticalOrigin.BOTTOM, pixelOffset:new C.Cartesian2(0,-10), disableDepthTestDistance:Number.POSITIVE_INFINITY,
         scaleByDistance:new C.NearFarScalar(60, 1.15, 1200, .7),
         distanceDisplayCondition:new C.DistanceDisplayCondition(0, 1500) },
-      point:{ pixelSize:7, color:sgFg, outlineColor:C.Color.BLACK, outlineWidth:1, disableDepthTestDistance:Number.POSITIVE_INFINITY,
+      point:{ pixelSize:9, color:sgFg, outlineColor:C.Color.BLACK, outlineWidth:1, disableDepthTestDistance:Number.POSITIVE_INFINITY,
         distanceDisplayCondition:new C.DistanceDisplayCondition(0, 1500) }
     }));
   });
   const kpBg=C.Color.fromCssColorString('#1f5fd6').withAlpha(.92);
   s.kp.forEach(([km,nm,w,d]) => {
-    const p=posAt(s,d);
+    const p=posAt(s,d), h=elAt(s,d)+geoid0(p[0])+st.dOff+1.5, th=bearing(posAt(s,d-6), posAt(s,d+6));
+    const wdt=8, dLon=Math.cos(th)*wdt/(111320*Math.cos(p[1]*RAD)), dLat=-Math.sin(th)*wdt/110540;
+    const ddc=new C.DistanceDisplayCondition(0, 1300);
+    labelEnts.push(viewer.entities.add({                 // コースを横切る白い線（通過位置）
+      polyline:{ positions:C.Cartesian3.fromDegreesArrayHeights([p[0]-dLon,p[1]-dLat,h, p[0]+dLon,p[1]+dLat,h]), width:5, arcType:C.ArcType.NONE,
+        material:C.Color.WHITE, depthFailMaterial:C.Color.WHITE.withAlpha(.45), distanceDisplayCondition:ddc } }));
     labelEnts.push(viewer.entities.add({
-      position:C.Cartesian3.fromDegrees(p[0], p[1], elAt(s,d)+geoid0(p[0])+st.dOff+17),
-      label:{ text:km+'km '+nm+(w?'【給水】':''), font:'700 13px "Hiragino Sans","Noto Sans JP",sans-serif', fillColor:C.Color.WHITE, style:C.LabelStyle.FILL,
+      position:C.Cartesian3.fromDegrees(p[0], p[1], h),
+      point:{ pixelSize:14, color:C.Color.fromCssColorString('#2f7bff'), outlineColor:C.Color.WHITE, outlineWidth:3,
+        disableDepthTestDistance:Number.POSITIVE_INFINITY, distanceDisplayCondition:ddc },
+      label:{ text:km+'km地点 '+nm+(w?'【給水】':''), font:'700 13px "Hiragino Sans","Noto Sans JP",sans-serif', fillColor:C.Color.WHITE, style:C.LabelStyle.FILL,
         showBackground:true, backgroundColor:kpBg, backgroundPadding:new C.Cartesian2(7,4),
-        verticalOrigin:C.VerticalOrigin.BOTTOM, disableDepthTestDistance:Number.POSITIVE_INFINITY,
-        scaleByDistance:new C.NearFarScalar(60, 1.15, 1200, .75),
-        distanceDisplayCondition:new C.DistanceDisplayCondition(0, 1300) },
-      point:{ pixelSize:9, color:C.Color.fromCssColorString('#6ea8ff'), outlineColor:C.Color.WHITE, outlineWidth:2, disableDepthTestDistance:Number.POSITIVE_INFINITY,
-        distanceDisplayCondition:new C.DistanceDisplayCondition(0, 1300) }
+        verticalOrigin:C.VerticalOrigin.BOTTOM, pixelOffset:new C.Cartesian2(0,-13), disableDepthTestDistance:Number.POSITIVE_INFINITY,
+        scaleByDistance:new C.NearFarScalar(60, 1.15, 1200, .75), distanceDisplayCondition:ddc }
     }));
   });
   mk(s.no===1 ? 'スタート 大手町' : (s.no===6 ? '復路スタート 芦ノ湖' : s.from+'中継所'), 0, true);
